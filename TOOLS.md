@@ -1,6 +1,6 @@
 # MCP Tools API Reference
 
-Complete documentation for all 12 MCP tools provided by Mail MCP Bridge.
+Complete documentation for all 13 MCP tools provided by Mail MCP Bridge.
 
 ## Table of Contents
 
@@ -17,6 +17,7 @@ Complete documentation for all 12 MCP tools provided by Mail MCP Bridge.
 - [list_unread](#10-list_unread)
 - [list_recent](#11-list_recent)
 - [get_mailbox_summary](#12-get_mailbox_summary)
+- [list_flagged](#13-list_flagged)
 - [Error Handling](#error-handling)
 - [Performance](#performance)
 
@@ -675,6 +676,7 @@ Search and filter emails by subject, sender, recipient, mailbox, date range, or 
 | `date_before` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages received strictly before this date (exclusive) |
 | `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
 | `offset` | integer | ❌ | Pagination offset (default: 0) |
+| `include_deleted` | boolean | ❌ | Include trashed mail. Trashed mail is excluded by default. |
 
 ### Returns
 
@@ -692,6 +694,7 @@ Search and filter emails by subject, sender, recipient, mailbox, date range, or 
       "date": "2024-12-25T10:30:00",
       "read": false,
       "flagged": false,
+      "conversation_id": 98765,
       "mailbox": "INBOX",
       "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
     }
@@ -704,6 +707,8 @@ Search and filter emails by subject, sender, recipient, mailbox, date range, or 
 - Find emails from a specific sender without knowing a Message-ID
 - Filter unread or flagged mail
 - Paginate over large result sets using `limit` / `offset`
+
+`conversation_id` groups emails in the same thread — useful for deciding when to call `read_thread`.
 
 ---
 
@@ -719,6 +724,7 @@ List unread emails, optionally filtered by account or mailbox.
 | `mailbox_id` | integer | ❌ | Restrict to this mailbox |
 | `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
 | `offset` | integer | ❌ | Pagination offset (default: 0) |
+| `include_deleted` | boolean | ❌ | Include trashed mail. Trashed mail is excluded by default. |
 
 ### Returns
 
@@ -738,6 +744,7 @@ Same envelope as `search_emails`:
       "date": "2024-12-26T08:00:00",
       "read": false,
       "flagged": false,
+      "conversation_id": 98765,
       "mailbox": "INBOX",
       "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
     }
@@ -764,6 +771,7 @@ List recently received emails within a given number of days.
 | `days` | integer | ❌ | How many days back to look; if omitted, no time limit is applied and all emails are returned |
 | `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
 | `offset` | integer | ❌ | Pagination offset (default: 0) |
+| `include_deleted` | boolean | ❌ | Include trashed mail. Trashed mail is excluded by default. |
 
 ### Returns
 
@@ -783,6 +791,7 @@ Same envelope as `search_emails`:
       "date": "2024-12-24T14:00:00",
       "read": true,
       "flagged": false,
+      "conversation_id": 11234,
       "mailbox": "INBOX",
       "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
     }
@@ -827,10 +836,61 @@ Get aggregate statistics for a single mailbox: counts, date range, and top sende
 
 **Unknown or empty mailbox**: An unknown or empty `mailbox_id` returns `success: true` with all counts set to 0, an empty `top_senders` list, and `oldest_date`/`newest_date` as `null`.
 
+**Note**: All counts (`total`, `unread`, `flagged`) exclude trashed (deleted) mail.
+
 ### Use Cases
 
 - Quick overview of a mailbox before diving into individual emails
 - Identify top senders for follow-up
+
+---
+
+## 13. `list_flagged`
+
+List flagged emails, optionally filtered by account or mailbox. Shortcut for `search_emails` with `flagged_only=true`.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `account_uuid` | string | ❌ | Restrict to this account |
+| `mailbox_id` | integer | ❌ | Restrict to this mailbox |
+| `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
+| `offset` | integer | ❌ | Pagination offset (default: 0) |
+| `include_deleted` | boolean | ❌ | Include trashed mail. Trashed mail is excluded by default. |
+
+### Returns
+
+Same envelope as `search_emails` / `list_unread`:
+
+```json
+{
+  "success": true,
+  "total_match_count": 3,
+  "limit": 50,
+  "offset": 0,
+  "results": [
+    {
+      "message_id": "<abc@example.com>",
+      "subject": "Important: contract review",
+      "from": "Alice <alice@example.com>",
+      "date": "2024-12-20T09:00:00",
+      "read": true,
+      "flagged": true,
+      "conversation_id": 55321,
+      "mailbox": "INBOX",
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
+    }
+  ]
+}
+```
+
+`conversation_id` groups emails in the same thread — useful for deciding when to call `read_thread`.
+
+### Use Cases
+
+- Quickly surface all flagged emails for follow-up without needing a Message-ID
+- Scope flagged mail to a specific account or mailbox
 
 ---
 

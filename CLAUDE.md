@@ -31,7 +31,7 @@ Two-stage lookup, no caching, no persistence:
 2. **Parse** — `.emlx` files are: line 1 = byte count, then raw RFC 5322, then a trailing Apple plist. Parser skips line 1, reads until the plist marker, uses Python's `email` module.
 
 Module map:
-- `mail_mcp_server.py` — MCP entry point, registers 12 tools, routes calls. Each tool returns JSON with a `success` boolean.
+- `mail_mcp_server.py` — MCP entry point, registers 13 tools, routes calls. Each tool returns JSON with a `success` boolean.
 - `get_email_path.py` / `get_thread_paths.py` — SQLite lookups. Threads grouped by `conversation_id`; may include duplicates (same email in Inbox + Archive).
 - `parse_email.py` — `.emlx` → structured JSON. Extracts `text/plain` only (no HTML/RTF); decodes headers + body charsets.
 - `quote_stripper.py` — removes redundant quoted reply text; used by `read_thread` (not `read_email`).
@@ -39,7 +39,7 @@ Module map:
 - `mail_db.py` — shared read-only SQLite query layer (`connect()`, `parse_mailbox_url()`, `query_messages()`). Used by the exploration tools and by `get_email_path.py` / `get_thread_paths.py`.
 - `list_accounts.py` / `list_mailboxes.py` / `search_emails.py` / `get_mailbox_summary.py` — metadata discovery tools (search/browse without a known Message-ID).
 
-The 12 tools (6 original + 6 exploration): `get_email_path`, `get_thread_paths`, `read_email`, `read_thread`, `extract_attachments`, `cleanup_attachments`, `list_accounts`, `list_mailboxes`, `search_emails`, `list_unread`, `list_recent`, `get_mailbox_summary`. Full API docs in `TOOLS.md`; deeper internals in `ARCHITECTURE.md`.
+The 13 tools (6 original + 7 exploration): `get_email_path`, `get_thread_paths`, `read_email`, `read_thread`, `extract_attachments`, `cleanup_attachments`, `list_accounts`, `list_mailboxes`, `search_emails`, `list_unread`, `list_recent`, `get_mailbox_summary`, `list_flagged`. Full API docs in `TOOLS.md`; deeper internals in `ARCHITECTURE.md`.
 
 ## Security: attachment paths
 

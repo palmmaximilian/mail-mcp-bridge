@@ -22,7 +22,8 @@
     "search_emails",
     "list_unread",
     "list_recent",
-    "get_mailbox_summary"
+    "get_mailbox_summary",
+    "list_flagged"
   ],
   "env_schema": [
     {
