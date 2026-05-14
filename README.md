@@ -37,6 +37,7 @@
 - 📧 **Direct Access** - AI reads your emails through MCP protocol
 - 🧵 **Thread Support** - Retrieve entire conversations with one Message-ID
 - 📎 **Attachment Extraction** - Extract email attachments for AI analysis (PDFs, documents, images)
+- 🔍 **Inbox Exploration** - List accounts and mailboxes, search and filter emails by sender, subject, date, read/flagged status — no Message-ID needed to start
 - 🎨 **Claude Code Plugins** - Pre-built commands and skills for intelligent email analysis
 - ⚡ **Fast** - Millisecond-level query response
 - 🎯 **Clean Text** - Optimized text extraction for AI (excludes HTML, embedded images)
@@ -252,6 +253,12 @@ AI: I can see this email has an invoice.pdf attachment (1.2MB). Let me extract i
 | `read_thread` | Read entire email thread |
 | `extract_attachments` | Extract specific attachments from email |
 | `cleanup_attachments` | Clean up temporary attachment files |
+| `list_accounts` | List all Mail accounts with unread counts |
+| `list_mailboxes` | List mailboxes, optionally filtered by account |
+| `search_emails` | Search emails by subject, sender, date, flags, and more |
+| `list_unread` | List unread emails across all accounts or a specific mailbox |
+| `list_recent` | List emails received within the last N days |
+| `get_mailbox_summary` | Aggregate stats for a mailbox (counts, date range, top senders) |
 
 📖 **[→ Detailed API Documentation](TOOLS.md)**
 

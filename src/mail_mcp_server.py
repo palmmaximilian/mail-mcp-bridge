@@ -2,13 +2,19 @@
 """
 Mail MCP Server - Enable AI to access macOS Mail emails
 
-Provides six tools:
+Provides twelve tools:
 1. get_email_path - Get file path of a single email
 2. get_thread_paths - Get all file paths in an email thread
 3. read_email - Parse and read plain text content of a single email (includes attachment metadata)
 4. read_thread - Parse and read all emails in an entire thread
 5. extract_attachments - Extract specific attachments from an email
 6. cleanup_attachments - Clean up temporary attachment directories
+7. list_accounts - List all Mail accounts with unread counts
+8. list_mailboxes - List mailboxes, optionally filtered by account
+9. search_emails - Search emails by subject, sender, date, flags, and more
+10. list_unread - List unread emails across all accounts or a specific mailbox
+11. list_recent - List emails received within the last N days
+12. get_mailbox_summary - Aggregate stats for a mailbox (counts, date range, top senders)
 
 Run with:
     python3 mail_mcp_server.py

@@ -1,6 +1,6 @@
 # MCP Tools API Reference
 
-Complete documentation for all 6 MCP tools provided by Mail MCP Bridge.
+Complete documentation for all 12 MCP tools provided by Mail MCP Bridge.
 
 ## Table of Contents
 
@@ -10,6 +10,13 @@ Complete documentation for all 6 MCP tools provided by Mail MCP Bridge.
 - [read_thread](#4-read_thread)
 - [extract_attachments](#5-extract_attachments)
 - [cleanup_attachments](#6-cleanup_attachments)
+- [Inbox Exploration Tools](#inbox-exploration-tools)
+- [list_accounts](#7-list_accounts)
+- [list_mailboxes](#8-list_mailboxes)
+- [search_emails](#9-search_emails)
+- [list_unread](#10-list_unread)
+- [list_recent](#11-list_recent)
+- [get_mailbox_summary](#12-get_mailbox_summary)
 - [Error Handling](#error-handling)
 - [Performance](#performance)
 
@@ -570,6 +577,268 @@ Clean up temporary attachment directories created by `extract_attachments`.
   ]
 }
 ```
+
+---
+
+## Inbox Exploration Tools
+
+The following six tools provide metadata-only discovery of your mailboxes and emails — no Message-ID is required to start. Each result row includes a `message_id` field; pass that value to `read_email` or `read_thread` to retrieve full email content.
+
+---
+
+## 7. `list_accounts`
+
+List all Mail accounts with unread counts.
+
+### Parameters
+
+None.
+
+### Returns
+
+```json
+{
+  "accounts": [
+    {
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001",
+      "display_name": "Work",
+      "mailbox_count": 12,
+      "total_unread": 5
+    },
+    {
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000002",
+      "display_name": "Personal",
+      "mailbox_count": 4,
+      "total_unread": 0
+    }
+  ]
+}
+```
+
+### Use Cases
+
+- Discover which accounts are configured in Mail
+- Pick an `account_uuid` to pass to `list_mailboxes` or the filter tools
+
+---
+
+## 8. `list_mailboxes`
+
+List mailboxes, optionally filtered by account.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `account_uuid` | string | ❌ | Restrict to this account's mailboxes |
+
+### Returns
+
+```json
+{
+  "mailboxes": [
+    {
+      "mailbox_id": 3,
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001",
+      "name": "INBOX",
+      "url": "imap://A1B2C3D4-1234-5678-ABCD-000000000001/INBOX",
+      "total_count": 210,
+      "unread_count": 5
+    }
+  ]
+}
+```
+
+### Use Cases
+
+- Browse available mailboxes
+- Get a `mailbox_id` to pass to `search_emails`, `list_unread`, `list_recent`, or `get_mailbox_summary`
+
+---
+
+## 9. `search_emails`
+
+Search and filter emails by subject, sender, recipient, mailbox, date range, or flags.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `subject` | string | ❌ | Substring match on subject |
+| `from_address` | string | ❌ | Substring match on sender address/name |
+| `to_address` | string | ❌ | Substring match on recipient address/name |
+| `mailbox_id` | integer | ❌ | Restrict to this mailbox |
+| `account_uuid` | string | ❌ | Restrict to this account |
+| `unread_only` | boolean | ❌ | Only return unread messages |
+| `flagged_only` | boolean | ❌ | Only return flagged messages |
+| `date_after` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages on or after this date |
+| `date_before` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages on or before this date |
+| `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
+| `offset` | integer | ❌ | Pagination offset (default: 0) |
+
+### Returns
+
+```json
+{
+  "success": true,
+  "total_match_count": 120,
+  "limit": 50,
+  "offset": 0,
+  "results": [
+    {
+      "message_id": "<abc@example.com>",
+      "subject": "Project Update",
+      "from": "Alice <alice@example.com>",
+      "date": "Wed, 25 Dec 2024 10:30:00 +0800",
+      "read": false,
+      "flagged": false,
+      "mailbox": "INBOX",
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
+    }
+  ]
+}
+```
+
+### Use Cases
+
+- Find emails from a specific sender without knowing a Message-ID
+- Filter unread or flagged mail
+- Paginate over large result sets using `limit` / `offset`
+
+---
+
+## 10. `list_unread`
+
+List unread emails, optionally filtered by account or mailbox.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `account_uuid` | string | ❌ | Restrict to this account |
+| `mailbox_id` | integer | ❌ | Restrict to this mailbox |
+| `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
+| `offset` | integer | ❌ | Pagination offset (default: 0) |
+
+### Returns
+
+Same envelope as `search_emails`:
+
+```json
+{
+  "success": true,
+  "total_match_count": 8,
+  "limit": 50,
+  "offset": 0,
+  "results": [
+    {
+      "message_id": "<abc@example.com>",
+      "subject": "Unread message",
+      "from": "Bob <bob@example.com>",
+      "date": "Thu, 26 Dec 2024 08:00:00 +0800",
+      "read": false,
+      "flagged": false,
+      "mailbox": "INBOX",
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
+    }
+  ]
+}
+```
+
+### Use Cases
+
+- Triage unread mail across all accounts or a specific mailbox
+
+---
+
+## 11. `list_recent`
+
+List recently received emails within a given number of days.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `account_uuid` | string | ❌ | Restrict to this account |
+| `mailbox_id` | integer | ❌ | Restrict to this mailbox |
+| `days` | integer | ❌ | How many days back to look (default: 7) |
+| `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
+| `offset` | integer | ❌ | Pagination offset (default: 0) |
+
+### Returns
+
+Same envelope as `search_emails`:
+
+```json
+{
+  "success": true,
+  "total_match_count": 15,
+  "limit": 50,
+  "offset": 0,
+  "results": [
+    {
+      "message_id": "<abc@example.com>",
+      "subject": "Weekly report",
+      "from": "Charlie <charlie@example.com>",
+      "date": "Tue, 24 Dec 2024 14:00:00 +0800",
+      "read": true,
+      "flagged": false,
+      "mailbox": "INBOX",
+      "account_uuid": "A1B2C3D4-1234-5678-ABCD-000000000001"
+    }
+  ]
+}
+```
+
+### Use Cases
+
+- Summarize recent activity across a mailbox
+- Check what arrived in the last N days without needing a Message-ID
+
+---
+
+## 12. `get_mailbox_summary`
+
+Get aggregate statistics for a single mailbox: counts, date range, and top senders.
+
+### Parameters
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `mailbox_id` | integer | ✅ | ID from `list_mailboxes` |
+
+### Returns
+
+```json
+{
+  "success": true,
+  "mailbox_id": 3,
+  "total": 210,
+  "unread": 5,
+  "flagged": 2,
+  "oldest_date": "2023-01-15T09:12:00",
+  "newest_date": "2024-12-25T10:30:00",
+  "top_senders": [
+    { "from": "Alice <alice@example.com>", "count": 34 },
+    { "from": "Bob <bob@example.com>", "count": 21 }
+  ]
+}
+```
+
+**Error**:
+
+```json
+{
+  "success": false,
+  "mailbox_id": 999,
+  "error": "Mailbox not found"
+}
+```
+
+### Use Cases
+
+- Quick overview of a mailbox before diving into individual emails
+- Identify top senders for follow-up
 
 ---
 

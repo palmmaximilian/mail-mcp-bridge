@@ -16,7 +16,13 @@
     "read_email",
     "read_thread",
     "extract_attachments",
-    "cleanup_attachments"
+    "cleanup_attachments",
+    "list_accounts",
+    "list_mailboxes",
+    "search_emails",
+    "list_unread",
+    "list_recent",
+    "get_mailbox_summary"
   ],
   "env_schema": [
     {
@@ -42,6 +48,12 @@
       "description": "Base temp directory path for attachment extraction (default: /tmp, actual directory will have 'mail-mcp-attachments' subdirectory appended)",
       "required": false,
       "default": "/tmp"
+    },
+    {
+      "name": "MAIL_SEARCH_LIMIT",
+      "description": "Default maximum results for search_emails / list_unread / list_recent (default: 50). Lower values reduce token usage.",
+      "required": false,
+      "default": "50"
     }
   ],
   "requirements": [
