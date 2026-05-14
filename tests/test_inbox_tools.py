@@ -11,6 +11,7 @@ from mail_db_fixture import build_fixture
 import list_accounts as list_accounts_mod
 import list_mailboxes as list_mailboxes_mod
 import search_emails as search_mod
+import get_mailbox_summary as summary_mod
 
 
 class InboxToolTestBase(unittest.TestCase):
@@ -123,6 +124,30 @@ class SearchEmailsTests(InboxToolTestBase):
     def test_list_recent_no_window(self):
         result = search_mod.list_recent()
         self.assertEqual(result["total_match_count"], 4)
+
+
+class GetMailboxSummaryTests(InboxToolTestBase):
+    def test_summary_counts(self):
+        result = summary_mod.get_mailbox_summary(1)
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total"], 2)
+        self.assertEqual(result["unread"], 1)
+        self.assertEqual(result["flagged"], 1)
+
+    def test_summary_dates(self):
+        result = summary_mod.get_mailbox_summary(1)
+        self.assertTrue(result["oldest_date"] < result["newest_date"])
+
+    def test_summary_top_senders(self):
+        result = summary_mod.get_mailbox_summary(1)
+        self.assertEqual(len(result["top_senders"]), 2)
+        self.assertEqual(result["top_senders"][0]["count"], 1)
+
+    def test_summary_empty_mailbox(self):
+        result = summary_mod.get_mailbox_summary(999)
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total"], 0)
+        self.assertEqual(result["top_senders"], [])
 
 
 if __name__ == "__main__":

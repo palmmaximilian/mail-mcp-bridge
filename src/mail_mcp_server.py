@@ -29,6 +29,7 @@ from cleanup_attachments import cleanup_attachments
 from list_accounts import list_accounts
 from list_mailboxes import list_mailboxes
 from search_emails import search_emails, list_unread, list_recent
+from get_mailbox_summary import get_mailbox_summary
 
 try:
     from mcp.server import Server
@@ -250,6 +251,24 @@ async def list_tools() -> list[Tool]:
                     "limit": {"type": "number", "description": "Max results (default 50)."},
                     "offset": {"type": "number", "description": "Pagination offset (default 0)."}
                 }
+            }
+        )
+        ,
+        Tool(
+            name="get_mailbox_summary",
+            description="Get summary statistics for one mailbox: total / unread "
+                       "/ flagged counts, oldest and newest email dates, and the "
+                       "top 5 senders by volume. Use it for a quick overview "
+                       "before drilling in with search_emails.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "mailbox_id": {
+                        "type": "number",
+                        "description": "Mailbox ID from list_mailboxes."
+                    }
+                },
+                "required": ["mailbox_id"]
             }
         )
     ]
@@ -596,6 +615,19 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             limit=arguments.get("limit"),
             offset=arguments.get("offset", 0),
         )
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "get_mailbox_summary":
+        mailbox_id = arguments.get("mailbox_id")
+        if mailbox_id is None:
+            return [TextContent(
+                type="text",
+                text="Error: Missing mailbox_id parameter"
+            )]
+        result = get_mailbox_summary(mailbox_id)
         return [TextContent(
             type="text",
             text=json.dumps(result, ensure_ascii=False, indent=2)
