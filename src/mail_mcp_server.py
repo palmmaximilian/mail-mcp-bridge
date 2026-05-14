@@ -26,6 +26,7 @@ from get_thread_paths import get_thread_paths as get_all_thread_paths
 from parse_email import parse_email_file
 from extract_attachments import extract_attachments
 from cleanup_attachments import cleanup_attachments
+from list_accounts import list_accounts
 
 try:
     from mcp.server import Server
@@ -163,6 +164,15 @@ async def list_tools() -> list[Tool]:
                 },
                 "required": ["message_ids"]
             }
+        )
+        ,
+        Tool(
+            name="list_accounts",
+            description="List all macOS Mail accounts. Returns each account's "
+                       "UUID, best-effort display name, mailbox count, and total "
+                       "unread count. Use this to discover what accounts exist "
+                       "before browsing mailboxes or searching.",
+            inputSchema={"type": "object", "properties": {}}
         )
     ]
 
@@ -454,6 +464,13 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
                 type="text",
                 text=json.dumps(result, ensure_ascii=False, indent=2)
             )]
+
+    elif name == "list_accounts":
+        result = list_accounts()
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
 
     else:
         return [TextContent(
