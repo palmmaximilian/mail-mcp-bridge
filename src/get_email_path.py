@@ -10,13 +10,12 @@ Or import as module:
     file_path = get_email_path("<message-id@domain.com>")
 """
 
-import sqlite3
 import sys
 import subprocess
 from pathlib import Path
 
-# Mail database path
-MAIL_DB_PATH = Path.home() / "Library/Mail/V10/MailData/Envelope Index"
+from mail_db import connect, parse_mailbox_url, MailDBError
+
 MAIL_V10_PATH = Path.home() / "Library/Mail/V10"
 
 
@@ -34,11 +33,10 @@ def get_email_path(message_id):
     if not message_id.startswith('<'):
         message_id = f'<{message_id}>'
 
-    if not MAIL_DB_PATH.exists():
-        raise FileNotFoundError(f"Mail database not found: {MAIL_DB_PATH}")
-
-    # Connect to database
-    conn = sqlite3.connect(str(MAIL_DB_PATH))
+    try:
+        conn = connect()
+    except MailDBError as exc:
+        raise FileNotFoundError(str(exc))
     cursor = conn.cursor()
 
     try:
@@ -64,15 +62,9 @@ def get_email_path(message_id):
         if not message_rowid or not mailbox_url:
             return None
 
-        # Parse mailbox URL
-        # Format: imap://ACCOUNT-UUID/MAILBOX-PATH
-        if not mailbox_url.startswith('imap://'):
+        account_uuid, mailbox_path = parse_mailbox_url(mailbox_url)
+        if not account_uuid:
             return None
-
-        import urllib.parse
-        parts = mailbox_url.replace('imap://', '').split('/', 1)
-        account_uuid = parts[0]
-        mailbox_path = urllib.parse.unquote(parts[1]) if len(parts) > 1 else ''
 
         # Build mailbox directory path
         mbox_path = MAIL_V10_PATH / account_uuid
