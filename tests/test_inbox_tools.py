@@ -18,9 +18,12 @@ class InboxToolTestBase(unittest.TestCase):
         build_fixture(self.db)
         self._orig_path = mail_db.MAIL_DB_PATH
         mail_db.MAIL_DB_PATH = self.db
+        self._orig_plist = list_accounts_mod.ACCOUNTS_PLIST
+        list_accounts_mod.ACCOUNTS_PLIST = Path(self.tmp.name) / "Accounts.plist"
 
     def tearDown(self):
         mail_db.MAIL_DB_PATH = self._orig_path
+        list_accounts_mod.ACCOUNTS_PLIST = self._orig_plist
         self.tmp.cleanup()
 
 
@@ -37,7 +40,7 @@ class ListAccountsTests(InboxToolTestBase):
     def test_display_name_falls_back_to_uuid(self):
         result = list_accounts_mod.list_accounts()
         for acct in result["accounts"]:
-            self.assertTrue(acct["display_name"])
+            self.assertEqual(acct["display_name"], acct["account_uuid"])
 
     def test_missing_db_returns_error(self):
         mail_db.MAIL_DB_PATH = Path(self.tmp.name) / "gone"
