@@ -2,7 +2,9 @@
 """Shared read-only query layer for the macOS Mail Envelope Index database."""
 
 import sqlite3
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlparse, unquote
 
 MAIL_DB_PATH = Path.home() / "Library/Mail/V10/MailData/Envelope Index"
 
@@ -37,3 +39,33 @@ def table_columns(conn, table):
         raise MailDBError(f"Invalid table name: {table!r}")
     rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
     return {row[1] for row in rows}
+
+
+def parse_mailbox_url(url):
+    """Split a mailbox URL into (account_uuid, mailbox_name).
+
+    Scheme-agnostic: handles imap://, pop://, ews://, local:// etc.
+    Returns ("", "") for empty/invalid input.
+    """
+    if not url:
+        return ("", "")
+    parsed = urlparse(url)
+    account_uuid = parsed.netloc
+    mailbox_name = unquote(parsed.path).strip("/")
+    return (account_uuid, mailbox_name)
+
+
+def iso_to_epoch(iso_str):
+    """Convert an ISO date/datetime string to Unix epoch seconds."""
+    return int(datetime.fromisoformat(iso_str).timestamp())
+
+
+def epoch_to_iso(epoch):
+    """Convert Unix epoch seconds to an ISO datetime string. None/0 -> None.
+
+    If Task 1 found the DB uses the Mac epoch (year-2001 base), add the
+    978307200 offset before converting here and subtract it in iso_to_epoch.
+    """
+    if not epoch:
+        return None
+    return datetime.fromtimestamp(epoch).isoformat()

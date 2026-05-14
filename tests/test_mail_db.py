@@ -65,5 +65,37 @@ class ConnectTests(unittest.TestCase):
             conn.close()
 
 
+class ParseTests(unittest.TestCase):
+    def test_parse_imap_url(self):
+        self.assertEqual(
+            mail_db.parse_mailbox_url("imap://ACCT-A/INBOX"),
+            ("ACCT-A", "INBOX"),
+        )
+
+    def test_parse_url_unquotes_and_strips(self):
+        self.assertEqual(
+            mail_db.parse_mailbox_url("imap://ACCT-A/Sent%20Messages"),
+            ("ACCT-A", "Sent Messages"),
+        )
+
+    def test_parse_nested_path(self):
+        self.assertEqual(
+            mail_db.parse_mailbox_url("imap://U/Work/Clients"),
+            ("U", "Work/Clients"),
+        )
+
+    def test_parse_empty_url(self):
+        self.assertEqual(mail_db.parse_mailbox_url(""), ("", ""))
+
+    def test_iso_to_epoch_roundtrip(self):
+        epoch = mail_db.iso_to_epoch("2023-11-14T22:13:20")
+        self.assertEqual(mail_db.epoch_to_iso(epoch),
+                         "2023-11-14T22:13:20")
+
+    def test_epoch_to_iso_none(self):
+        self.assertIsNone(mail_db.epoch_to_iso(None))
+        self.assertIsNone(mail_db.epoch_to_iso(0))
+
+
 if __name__ == "__main__":
     unittest.main()
