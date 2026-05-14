@@ -10,13 +10,9 @@ Or import as module:
     paths = get_thread_paths("<message-id@domain.com>")
 """
 
-import sqlite3
 import sys
-from pathlib import Path
 from get_email_path import get_email_path
-
-# Mail database path
-MAIL_DB_PATH = Path.home() / "Library/Mail/V10/MailData/Envelope Index"
+from mail_db import connect, MailDBError
 
 
 def get_conversation_id(message_id):
@@ -32,10 +28,10 @@ def get_conversation_id(message_id):
     if not message_id.startswith('<'):
         message_id = f'<{message_id}>'
 
-    if not MAIL_DB_PATH.exists():
-        raise FileNotFoundError(f"Mail database not found: {MAIL_DB_PATH}")
-
-    conn = sqlite3.connect(str(MAIL_DB_PATH))
+    try:
+        conn = connect()
+    except MailDBError as exc:
+        raise FileNotFoundError(str(exc))
     cursor = conn.cursor()
 
     try:
@@ -62,10 +58,10 @@ def get_thread_message_ids(conversation_id):
     Returns:
         list: Message-ID list, sorted by time
     """
-    if not MAIL_DB_PATH.exists():
-        raise FileNotFoundError(f"Mail database not found: {MAIL_DB_PATH}")
-
-    conn = sqlite3.connect(str(MAIL_DB_PATH))
+    try:
+        conn = connect()
+    except MailDBError as exc:
+        raise FileNotFoundError(str(exc))
     cursor = conn.cursor()
 
     try:
