@@ -16,7 +16,7 @@ def _default_limit():
 def search_emails(subject=None, from_address=None, to_address=None,
                   mailbox_id=None, account_uuid=None, unread_only=False,
                   flagged_only=False, date_after=None, date_before=None,
-                  days=None, limit=None, offset=0):
+                  days=None, include_deleted=False, limit=None, offset=0):
     """Search emails by metadata filters. Returns a paginated result envelope."""
     limit = limit if limit is not None else _default_limit()
     offset = offset or 0
@@ -31,6 +31,7 @@ def search_emails(subject=None, from_address=None, to_address=None,
             mailbox_id=mailbox_id, account_uuid=account_uuid,
             unread_only=unread_only, flagged_only=flagged_only,
             date_after=date_after, date_before=date_before, days=days,
+            include_deleted=include_deleted,
             limit=limit, offset=offset)
         return {
             "success": True,
@@ -47,14 +48,17 @@ def search_emails(subject=None, from_address=None, to_address=None,
         conn.close()
 
 
-def list_unread(account_uuid=None, mailbox_id=None, limit=None, offset=0):
+def list_unread(account_uuid=None, mailbox_id=None, include_deleted=False,
+                limit=None, offset=0):
     """Convenience wrapper: unread emails, optionally scoped."""
     return search_emails(account_uuid=account_uuid, mailbox_id=mailbox_id,
-                         unread_only=True, limit=limit, offset=offset)
+                         unread_only=True, include_deleted=include_deleted,
+                         limit=limit, offset=offset)
 
 
 def list_recent(account_uuid=None, mailbox_id=None, days=None,
-                limit=None, offset=0):
+                include_deleted=False, limit=None, offset=0):
     """Convenience wrapper: most recent emails, optionally within `days`."""
     return search_emails(account_uuid=account_uuid, mailbox_id=mailbox_id,
-                         days=days, limit=limit, offset=offset)
+                         days=days, include_deleted=include_deleted,
+                         limit=limit, offset=offset)

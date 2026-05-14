@@ -224,7 +224,8 @@ async def list_tools() -> list[Tool]:
                     "date_after": {"type": "string", "description": "ISO date; include emails received on/after this."},
                     "date_before": {"type": "string", "description": "ISO date; include emails received before this."},
                     "limit": {"type": "number", "description": "Max results (default MAIL_SEARCH_LIMIT, 50)."},
-                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."},
+                    "include_deleted": {"type": "boolean", "description": "Include trashed mail (default false)."}
                 }
             }
         ),
@@ -239,7 +240,8 @@ async def list_tools() -> list[Tool]:
                     "account_uuid": {"type": "string", "description": "Optional account scope."},
                     "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
                     "limit": {"type": "number", "description": "Max results (default 50)."},
-                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."},
+                    "include_deleted": {"type": "boolean", "description": "Include trashed mail (default false)."}
                 }
             }
         ),
@@ -255,7 +257,8 @@ async def list_tools() -> list[Tool]:
                     "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
                     "days": {"type": "number", "description": "Only emails from the last N days."},
                     "limit": {"type": "number", "description": "Max results (default 50)."},
-                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."},
+                    "include_deleted": {"type": "boolean", "description": "Include trashed mail (default false)."}
                 }
             }
         )
@@ -593,6 +596,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             flagged_only=arguments.get("flagged_only", False),
             date_after=arguments.get("date_after"),
             date_before=arguments.get("date_before"),
+            include_deleted=arguments.get("include_deleted", False),
             limit=arguments.get("limit"),
             offset=arguments.get("offset", 0),
         )
@@ -605,6 +609,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
         result = list_unread(
             account_uuid=arguments.get("account_uuid"),
             mailbox_id=arguments.get("mailbox_id"),
+            include_deleted=arguments.get("include_deleted", False),
             limit=arguments.get("limit"),
             offset=arguments.get("offset", 0),
         )
@@ -618,6 +623,7 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             account_uuid=arguments.get("account_uuid"),
             mailbox_id=arguments.get("mailbox_id"),
             days=arguments.get("days"),
+            include_deleted=arguments.get("include_deleted", False),
             limit=arguments.get("limit"),
             offset=arguments.get("offset", 0),
         )

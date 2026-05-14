@@ -125,6 +125,23 @@ class SearchEmailsTests(InboxToolTestBase):
         result = search_mod.list_recent()
         self.assertEqual(result["total_match_count"], 4)
 
+    def test_search_excludes_deleted_by_default(self):
+        result = search_mod.search_emails()
+        self.assertEqual(result["total_match_count"], 4)
+
+    def test_search_include_deleted(self):
+        result = search_mod.search_emails(include_deleted=True)
+        self.assertEqual(result["total_match_count"], 5)
+
+    def test_list_recent_include_deleted(self):
+        result = search_mod.list_recent(include_deleted=True)
+        self.assertEqual(result["total_match_count"], 5)
+
+    def test_list_unread_include_deleted(self):
+        # m5 is unread AND deleted; include_deleted surfaces it.
+        result = search_mod.list_unread(include_deleted=True)
+        self.assertEqual(result["total_match_count"], 3)
+
 
 class GetMailboxSummaryTests(InboxToolTestBase):
     def test_summary_counts(self):
