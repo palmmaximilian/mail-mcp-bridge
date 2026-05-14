@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mail_db
 from mail_db_fixture import build_fixture
 import list_accounts as list_accounts_mod
+import list_mailboxes as list_mailboxes_mod
 
 
 class InboxToolTestBase(unittest.TestCase):
@@ -47,6 +48,28 @@ class ListAccountsTests(InboxToolTestBase):
         result = list_accounts_mod.list_accounts()
         self.assertFalse(result["success"])
         self.assertIn("not found", result["error"])
+
+
+class ListMailboxesTests(InboxToolTestBase):
+    def test_lists_all_mailboxes(self):
+        result = list_mailboxes_mod.list_mailboxes()
+        self.assertTrue(result["success"])
+        self.assertEqual(len(result["mailboxes"]), 3)
+
+    def test_row_shape(self):
+        result = list_mailboxes_mod.list_mailboxes()
+        box = next(b for b in result["mailboxes"] if b["mailbox_id"] == 1)
+        self.assertEqual(box["account_uuid"], "ACCT-A")
+        self.assertEqual(box["name"], "INBOX")
+        self.assertEqual(box["total_count"], 2)
+        self.assertEqual(box["unread_count"], 1)
+
+    def test_scoped_to_account(self):
+        result = list_mailboxes_mod.list_mailboxes(account_uuid="ACCT-A")
+        self.assertTrue(result["success"])
+        self.assertEqual(len(result["mailboxes"]), 2)
+        self.assertTrue(
+            all(b["account_uuid"] == "ACCT-A" for b in result["mailboxes"]))
 
 
 if __name__ == "__main__":

@@ -27,6 +27,7 @@ from parse_email import parse_email_file
 from extract_attachments import extract_attachments
 from cleanup_attachments import cleanup_attachments
 from list_accounts import list_accounts
+from list_mailboxes import list_mailboxes
 
 try:
     from mcp.server import Server
@@ -173,6 +174,24 @@ async def list_tools() -> list[Tool]:
                        "unread count. Use this to discover what accounts exist "
                        "before browsing mailboxes or searching.",
             inputSchema={"type": "object", "properties": {}}
+        )
+        ,
+        Tool(
+            name="list_mailboxes",
+            description="List mailboxes (INBOX, Sent, Archive, custom folders). "
+                       "Optionally scope to one account with account_uuid. Each "
+                       "mailbox includes its mailbox_id (used by search_emails "
+                       "and get_mailbox_summary), total and unread counts.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "account_uuid": {
+                        "type": "string",
+                        "description": "Optional account UUID from list_accounts "
+                                       "to scope results to one account."
+                    }
+                }
+            }
         )
     ]
 
@@ -467,6 +486,13 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 
     elif name == "list_accounts":
         result = list_accounts()
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "list_mailboxes":
+        result = list_mailboxes(account_uuid=arguments.get("account_uuid"))
         return [TextContent(
             type="text",
             text=json.dumps(result, ensure_ascii=False, indent=2)
