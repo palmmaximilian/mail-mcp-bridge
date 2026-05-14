@@ -89,6 +89,7 @@ def _row_to_dict(row):
         "date": epoch_to_iso(row["date_received"]),
         "read": bool(row["read"]),
         "flagged": bool(row["flagged"]),
+        "conversation_id": row["conversation_id"],
         "mailbox": mailbox_name,
         "account_uuid": account_uuid,
     }
@@ -104,7 +105,7 @@ def query_messages(conn, *, subject=None, from_address=None, to_address=None,
     date_received descending. All filters are optional and combine with AND.
 
     Each row_dict has keys: message_id, subject, from, date, read,
-    flagged, mailbox, account_uuid.
+    flagged, conversation_id, mailbox, account_uuid.
 
     `days` adds a `date_received >=` cutoff (now minus N days). It and
     `date_after` both constrain how far back results go; passing both is
@@ -171,6 +172,7 @@ def query_messages(conn, *, subject=None, from_address=None, to_address=None,
                m.date_received,
                m.read,
                m.flagged,
+               m.conversation_id,
                mb.url AS mailbox_url
         FROM messages m {joins} {where_sql}
         ORDER BY m.date_received DESC

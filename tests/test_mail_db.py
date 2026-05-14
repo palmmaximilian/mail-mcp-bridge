@@ -123,6 +123,7 @@ class QueryMessagesTests(unittest.TestCase):
         self.assertEqual(r["from"], "Bob <bob@example.com>")
         self.assertEqual(r["read"], False)
         self.assertEqual(r["flagged"], False)
+        self.assertEqual(r["conversation_id"], 103)
         self.assertEqual(r["mailbox"], "INBOX")
         self.assertEqual(r["account_uuid"], "ACCT-B")
         self.assertTrue(r["date"].startswith("20"))
@@ -197,6 +198,12 @@ class QueryMessagesTests(unittest.TestCase):
         self.assertEqual(total, 3)
         total, _ = mail_db.query_messages(self.conn, mailbox_id=1)
         self.assertEqual(total, 2)
+
+    def test_conversation_id_in_rows(self):
+        _, rows = mail_db.query_messages(self.conn)
+        by_id = {r["message_id"]: r for r in rows}
+        self.assertEqual(by_id["<m1@example.com>"]["conversation_id"], 100)
+        self.assertEqual(by_id["<m4@example.com>"]["conversation_id"], 103)
 
 
 if __name__ == "__main__":
