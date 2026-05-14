@@ -80,7 +80,7 @@ def epoch_to_iso(epoch):
 def _row_to_dict(row):
     account_uuid, mailbox_name = parse_mailbox_url(row["mailbox_url"] or "")
     address = row["sender_address"] or ""
-    name = row["sender_name"]
+    name = (row["sender_name"] or "").strip()
     sender = f"{name} <{address}>" if name else address
     return {
         "message_id": row["message_id_header"],
@@ -102,6 +102,13 @@ def query_messages(conn, *, subject=None, from_address=None, to_address=None,
 
     Returns (total_match_count, [row_dict, ...]). Rows are sorted by
     date_received descending. All filters are optional and combine with AND.
+
+    Each row_dict has keys: message_id, subject, from, date, read,
+    flagged, mailbox, account_uuid.
+
+    `days` adds a `date_received >=` cutoff (now minus N days). It and
+    `date_after` both constrain how far back results go; passing both is
+    allowed but the more restrictive bound simply wins.
     """
     where = []
     params = []
