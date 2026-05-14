@@ -13,6 +13,8 @@
 
 [🇨🇳 中文版](README_zh.md)
 
+> **Note:** This is a fork of [fatbobman/mail-mcp-bridge](https://github.com/fatbobman/mail-mcp-bridge) by the original creator [Fatbobman](https://github.com/fatbobman). This fork adds a read-only inbox exploration & search layer (`list_accounts`, `list_mailboxes`, `search_emails`, `list_unread`, `list_recent`, `list_flagged`, `get_mailbox_summary`) so AI can discover emails without needing a Message-ID up front. All credit for the original project goes to Fatbobman.
+
 ## 🎯 What & Why
 
 **The Problem**: Much of real-world communication happens through email — project collaborations, client communications, business negotiations, technical support. Manually exporting emails for AI analysis is tedious and inefficient.
@@ -55,7 +57,7 @@
 
 ```bash
 # Clone the repository
-git clone https://github.com/fatbobman/mail-mcp-bridge.git
+git clone https://github.com/palmmaximilian/mail-mcp-bridge.git
 cd mail-mcp-bridge
 
 # Install MCP dependencies
@@ -259,6 +261,7 @@ AI: I can see this email has an invoice.pdf attachment (1.2MB). Let me extract i
 | `list_unread` | List unread emails across all accounts or a specific mailbox |
 | `list_recent` | List emails received within the last N days |
 | `get_mailbox_summary` | Aggregate stats for a mailbox (counts, date range, top senders) |
+| `list_flagged` | List flagged emails across all accounts or a specific mailbox |
 
 📖 **[→ Detailed API Documentation](TOOLS.md)**
 
@@ -347,9 +350,9 @@ Contributions welcome! Please feel free to submit a Pull Request.
 - **Issues**: <https://github.com/fatbobman/mail-mcp-bridge/issues>
 - **Author**: Fatbobman (Xu Yang)
 
-## ☕ Buy Me a Coffee
+## ☕ Buy the Original Creator a Coffee
 
-If you find this project helpful, consider buying me a coffee!
+This project was created by **Fatbobman (Xu Yang)**. If you find it helpful, the coffee link below goes to the original creator — please support **him**, not this fork's maintainer.
 
 [![Buy Me A Coffee](https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png)](https://buymeacoffee.com/fatbobman)
 
