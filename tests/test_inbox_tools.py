@@ -149,6 +149,11 @@ class GetMailboxSummaryTests(InboxToolTestBase):
         self.assertEqual(result["total"], 0)
         self.assertEqual(result["top_senders"], [])
 
+    def test_summary_excludes_deleted(self):
+        # mailbox 1 has m1, m2 (live) and m5 (deleted) in the fixture.
+        result = summary_mod.get_mailbox_summary(1)
+        self.assertEqual(result["total"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

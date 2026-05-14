@@ -18,7 +18,8 @@ CREATE TABLE messages (
     conversation_id INTEGER,
     read INTEGER,
     flagged INTEGER,
-    size INTEGER
+    size INTEGER,
+    deleted INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE subjects (ROWID INTEGER PRIMARY KEY, subject TEXT);
 CREATE TABLE addresses (ROWID INTEGER PRIMARY KEY, address TEXT, comment TEXT);
@@ -33,8 +34,8 @@ CREATE TABLE message_global_data (
 );
 """
 
-# date_received values: fixed epoch seconds, ascending m1 < m2 < m3 < m4
-T1, T2, T3, T4 = 1700000000, 1700100000, 1700200000, 1700300000
+# date_received values: fixed epoch seconds, ascending m1 < m2 < m3 < m4 < T5
+T1, T2, T3, T4, T5 = 1700000000, 1700100000, 1700200000, 1700300000, 1700400000
 
 
 def build_fixture(path):
@@ -61,14 +62,16 @@ def build_fixture(path):
         (2, "<m2@example.com>"),
         (3, "<m3@example.com>"),
         (4, "<m4@example.com>"),
+        (5, "<m5@example.com>"),
     ])
     # ROWID, global_message_id, sender, subject, date_sent, date_received,
-    # mailbox, conversation_id, read, flagged, size
-    conn.executemany("INSERT INTO messages VALUES (?,?,?,?,?,?,?,?,?,?,?)", [
-        (1, 1, 1, 1, T1, T1, 1, 100, 0, 1, 2048),  # ACCT-A/INBOX  unread flagged
-        (2, 2, 2, 2, T2, T2, 1, 101, 1, 0, 1024),  # ACCT-A/INBOX  read
-        (3, 3, 3, 3, T3, T3, 2, 102, 1, 0, 512),   # ACCT-A/Sent   read
-        (4, 4, 2, 3, T4, T4, 3, 103, 0, 0, 4096),  # ACCT-B/INBOX  unread
+    # mailbox, conversation_id, read, flagged, size, deleted
+    conn.executemany("INSERT INTO messages VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", [
+        (1, 1, 1, 1, T1, T1, 1, 100, 0, 1, 2048, 0),  # ACCT-A/INBOX  unread flagged
+        (2, 2, 2, 2, T2, T2, 1, 101, 1, 0, 1024, 0),  # ACCT-A/INBOX  read
+        (3, 3, 3, 3, T3, T3, 2, 102, 1, 0, 512, 0),   # ACCT-A/Sent   read
+        (4, 4, 2, 3, T4, T4, 3, 103, 0, 0, 4096, 0),  # ACCT-B/INBOX  unread
+        (5, 5, 1, 1, T5, T5, 1, 104, 0, 0, 256, 1),   # ACCT-A/INBOX  deleted (trashed)
     ])
     conn.executemany("INSERT INTO recipients VALUES (?,?,?,?)", [
         (1, 0, 2, 0),  # m1 -> bob
@@ -78,4 +81,4 @@ def build_fixture(path):
     ])
     conn.commit()
     conn.close()
-    return {"T1": T1, "T2": T2, "T3": T3, "T4": T4}
+    return {"T1": T1, "T2": T2, "T3": T3, "T4": T4, "T5": T5}

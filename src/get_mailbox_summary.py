@@ -17,14 +17,14 @@ def get_mailbox_summary(mailbox_id):
                    SUM(CASE WHEN flagged = 1 THEN 1 ELSE 0 END) AS flagged,
                    MIN(date_received) AS oldest,
                    MAX(date_received) AS newest
-            FROM messages WHERE mailbox = ?
+            FROM messages WHERE mailbox = ? AND deleted = 0
         """, [mailbox_id])[0]
 
         top = run_query(conn, """
             SELECT a.comment AS name, a.address AS address, COUNT(*) AS cnt
             FROM messages m
             LEFT JOIN addresses a ON m.sender = a.ROWID
-            WHERE m.mailbox = ?
+            WHERE m.mailbox = ? AND m.deleted = 0
             GROUP BY m.sender
             ORDER BY cnt DESC
             LIMIT 5

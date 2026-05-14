@@ -97,7 +97,7 @@ def _row_to_dict(row):
 def query_messages(conn, *, subject=None, from_address=None, to_address=None,
                    mailbox_id=None, account_uuid=None, unread_only=False,
                    flagged_only=False, date_after=None, date_before=None,
-                   days=None, limit=50, offset=0):
+                   days=None, include_deleted=False, limit=50, offset=0):
     """Query messages by metadata filters.
 
     Returns (total_match_count, [row_dict, ...]). Rows are sorted by
@@ -109,6 +109,9 @@ def query_messages(conn, *, subject=None, from_address=None, to_address=None,
     `days` adds a `date_received >=` cutoff (now minus N days). It and
     `date_after` both constrain how far back results go; passing both is
     allowed but the more restrictive bound simply wins.
+
+    Trashed mail (messages.deleted = 1) is excluded unless
+    `include_deleted=True`.
     """
     where = []
     params = []
@@ -143,6 +146,8 @@ def query_messages(conn, *, subject=None, from_address=None, to_address=None,
     if days is not None:
         where.append("m.date_received >= ?")
         params.append(int(time.time()) - int(days) * 86400)
+    if not include_deleted:
+        where.append("m.deleted = 0")
 
     joins = (
         "LEFT JOIN subjects s ON m.subject = s.ROWID "

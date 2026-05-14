@@ -23,7 +23,7 @@ class ConnectTests(unittest.TestCase):
         conn = mail_db.connect(self.db)
         try:
             rows = mail_db.run_query(conn, "SELECT COUNT(*) FROM messages")
-            self.assertEqual(rows[0][0], 4)
+            self.assertEqual(rows[0][0], 5)
         finally:
             conn.close()
 
@@ -179,6 +179,24 @@ class QueryMessagesTests(unittest.TestCase):
         # All fixture messages are far in the past, so days=1 yields none.
         total, _ = mail_db.query_messages(self.conn, days=1)
         self.assertEqual(total, 0)
+
+    def test_excludes_deleted_by_default(self):
+        total, rows = mail_db.query_messages(self.conn)
+        self.assertEqual(total, 4)
+        ids = [r["message_id"] for r in rows]
+        self.assertNotIn("<m5@example.com>", ids)
+
+    def test_include_deleted_true(self):
+        total, rows = mail_db.query_messages(self.conn, include_deleted=True)
+        self.assertEqual(total, 5)
+        self.assertEqual(rows[0]["message_id"], "<m5@example.com>")
+
+    def test_include_deleted_with_mailbox_filter(self):
+        total, _ = mail_db.query_messages(
+            self.conn, mailbox_id=1, include_deleted=True)
+        self.assertEqual(total, 3)
+        total, _ = mail_db.query_messages(self.conn, mailbox_id=1)
+        self.assertEqual(total, 2)
 
 
 if __name__ == "__main__":
