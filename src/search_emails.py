@@ -18,7 +18,7 @@ def search_emails(subject=None, from_address=None, to_address=None,
                   flagged_only=False, date_after=None, date_before=None,
                   days=None, limit=None, offset=0):
     """Search emails by metadata filters. Returns a paginated result envelope."""
-    limit = limit if limit else _default_limit()
+    limit = limit if limit is not None else _default_limit()
     offset = offset or 0
     try:
         conn = connect()
