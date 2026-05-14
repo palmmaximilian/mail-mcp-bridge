@@ -28,6 +28,7 @@ from extract_attachments import extract_attachments
 from cleanup_attachments import cleanup_attachments
 from list_accounts import list_accounts
 from list_mailboxes import list_mailboxes
+from search_emails import search_emails, list_unread, list_recent
 
 try:
     from mcp.server import Server
@@ -190,6 +191,64 @@ async def list_tools() -> list[Tool]:
                         "description": "Optional account UUID from list_accounts "
                                        "to scope results to one account."
                     }
+                }
+            }
+        )
+        ,
+        Tool(
+            name="search_emails",
+            description="Search emails by metadata. All filters optional and "
+                       "combine with AND: subject, from_address, to_address "
+                       "(substring matches), mailbox_id, account_uuid, "
+                       "unread_only, flagged_only, date_after, date_before "
+                       "(ISO dates). Results are paginated (limit/offset), "
+                       "sorted newest first. Each result includes a message_id "
+                       "you can pass to read_email for full content.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "subject": {"type": "string", "description": "Substring match on subject."},
+                    "from_address": {"type": "string", "description": "Substring match on sender name or address."},
+                    "to_address": {"type": "string", "description": "Substring match on a recipient name or address."},
+                    "mailbox_id": {"type": "number", "description": "Scope to one mailbox (from list_mailboxes)."},
+                    "account_uuid": {"type": "string", "description": "Scope to one account (from list_accounts)."},
+                    "unread_only": {"type": "boolean", "description": "Only unread emails."},
+                    "flagged_only": {"type": "boolean", "description": "Only flagged emails."},
+                    "date_after": {"type": "string", "description": "ISO date; include emails received on/after this."},
+                    "date_before": {"type": "string", "description": "ISO date; include emails received before this."},
+                    "limit": {"type": "number", "description": "Max results (default MAIL_SEARCH_LIMIT, 50)."},
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
+                }
+            }
+        ),
+        Tool(
+            name="list_unread",
+            description="List unread emails, optionally scoped to an account or "
+                       "mailbox. Paginated, newest first. Shortcut for "
+                       "search_emails with unread_only=true.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "account_uuid": {"type": "string", "description": "Optional account scope."},
+                    "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
+                    "limit": {"type": "number", "description": "Max results (default 50)."},
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
+                }
+            }
+        ),
+        Tool(
+            name="list_recent",
+            description="List the most recent emails, optionally scoped to an "
+                       "account or mailbox and limited to the last `days` days. "
+                       "Paginated, newest first.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "account_uuid": {"type": "string", "description": "Optional account scope."},
+                    "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
+                    "days": {"type": "number", "description": "Only emails from the last N days."},
+                    "limit": {"type": "number", "description": "Max results (default 50)."},
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."}
                 }
             }
         )
@@ -493,6 +552,50 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
 
     elif name == "list_mailboxes":
         result = list_mailboxes(account_uuid=arguments.get("account_uuid"))
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "search_emails":
+        result = search_emails(
+            subject=arguments.get("subject"),
+            from_address=arguments.get("from_address"),
+            to_address=arguments.get("to_address"),
+            mailbox_id=arguments.get("mailbox_id"),
+            account_uuid=arguments.get("account_uuid"),
+            unread_only=arguments.get("unread_only", False),
+            flagged_only=arguments.get("flagged_only", False),
+            date_after=arguments.get("date_after"),
+            date_before=arguments.get("date_before"),
+            limit=arguments.get("limit"),
+            offset=arguments.get("offset", 0),
+        )
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "list_unread":
+        result = list_unread(
+            account_uuid=arguments.get("account_uuid"),
+            mailbox_id=arguments.get("mailbox_id"),
+            limit=arguments.get("limit"),
+            offset=arguments.get("offset", 0),
+        )
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "list_recent":
+        result = list_recent(
+            account_uuid=arguments.get("account_uuid"),
+            mailbox_id=arguments.get("mailbox_id"),
+            days=arguments.get("days"),
+            limit=arguments.get("limit"),
+            offset=arguments.get("offset", 0),
+        )
         return [TextContent(
             type="text",
             text=json.dumps(result, ensure_ascii=False, indent=2)

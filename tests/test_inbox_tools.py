@@ -10,6 +10,7 @@ import mail_db
 from mail_db_fixture import build_fixture
 import list_accounts as list_accounts_mod
 import list_mailboxes as list_mailboxes_mod
+import search_emails as search_mod
 
 
 class InboxToolTestBase(unittest.TestCase):
@@ -70,6 +71,58 @@ class ListMailboxesTests(InboxToolTestBase):
         self.assertEqual(len(result["mailboxes"]), 2)
         self.assertTrue(
             all(b["account_uuid"] == "ACCT-A" for b in result["mailboxes"]))
+
+
+class SearchEmailsTests(InboxToolTestBase):
+    def test_search_no_filters(self):
+        result = search_mod.search_emails()
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total_match_count"], 4)
+        self.assertEqual(result["limit"], 50)
+        self.assertEqual(result["offset"], 0)
+        self.assertEqual(len(result["results"]), 4)
+
+    def test_search_subject_filter(self):
+        result = search_mod.search_emails(subject="lunch")
+        self.assertEqual(result["total_match_count"], 1)
+        self.assertEqual(result["results"][0]["message_id"], "<m2@example.com>")
+
+    def test_search_pagination(self):
+        result = search_mod.search_emails(limit=2, offset=2)
+        self.assertEqual(result["total_match_count"], 4)
+        self.assertEqual(len(result["results"]), 2)
+        self.assertEqual(result["limit"], 2)
+        self.assertEqual(result["offset"], 2)
+
+    def test_search_env_limit(self):
+        import os
+        os.environ["MAIL_SEARCH_LIMIT"] = "1"
+        try:
+            result = search_mod.search_emails()
+            self.assertEqual(result["limit"], 1)
+            self.assertEqual(len(result["results"]), 1)
+        finally:
+            del os.environ["MAIL_SEARCH_LIMIT"]
+
+    def test_search_bad_date_returns_error(self):
+        result = search_mod.search_emails(date_after="not-a-date")
+        self.assertFalse(result["success"])
+        self.assertIn("Invalid", result["error"])
+
+    def test_list_unread(self):
+        result = search_mod.list_unread()
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total_match_count"], 2)
+        self.assertTrue(all(r["read"] is False for r in result["results"]))
+
+    def test_list_recent_days_window(self):
+        result = search_mod.list_recent(days=1)
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total_match_count"], 0)
+
+    def test_list_recent_no_window(self):
+        result = search_mod.list_recent()
+        self.assertEqual(result["total_match_count"], 4)
 
 
 if __name__ == "__main__":
