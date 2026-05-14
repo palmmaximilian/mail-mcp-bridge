@@ -48,6 +48,22 @@ class ConnectTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_table_columns_rejects_invalid_name(self):
+        conn = mail_db.connect(self.db)
+        try:
+            with self.assertRaises(mail_db.MailDBError):
+                mail_db.table_columns(conn, "messages; DROP TABLE messages")
+        finally:
+            conn.close()
+
+    def test_run_query_translates_sql_error(self):
+        conn = mail_db.connect(self.db)
+        try:
+            with self.assertRaises(mail_db.MailDBError):
+                mail_db.run_query(conn, "SELECT * FROM no_such_table")
+        finally:
+            conn.close()
+
 
 if __name__ == "__main__":
     unittest.main()

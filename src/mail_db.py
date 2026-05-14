@@ -27,11 +27,13 @@ def run_query(conn, sql, params=()):
         return conn.execute(sql, params).fetchall()
     except sqlite3.OperationalError as exc:
         if "locked" in str(exc).lower():
-            raise MailDBError("Mail database locked — close Mail or retry")
-        raise MailDBError(str(exc))
+            raise MailDBError("Mail database locked — close Mail or retry") from exc
+        raise MailDBError(str(exc)) from exc
 
 
 def table_columns(conn, table):
     """Return the set of column names for a table."""
+    if not table.isidentifier():
+        raise MailDBError(f"Invalid table name: {table!r}")
     rows = conn.execute(f"PRAGMA table_info({table})").fetchall()
     return {row[1] for row in rows}
