@@ -45,7 +45,8 @@ def parse_mailbox_url(url):
     """Split a mailbox URL into (account_uuid, mailbox_name).
 
     Scheme-agnostic: handles imap://, pop://, ews://, local:// etc.
-    Returns ("", "") for empty/invalid input.
+    Returns ("", "") for empty input. A non-empty string with no
+    scheme yields ("", <string>) since urlparse treats it as a path.
     """
     if not url:
         return ("", "")
@@ -55,6 +56,10 @@ def parse_mailbox_url(url):
     return (account_uuid, mailbox_name)
 
 
+# Date helpers use local-time semantics intentionally: this is a personal
+# single-machine tool and the user reasons in local time. The exact epoch
+# base of the Envelope Index timestamps is confirmed by the deferred schema
+# verification step (see epoch_to_iso docstring) — revisit if it differs.
 def iso_to_epoch(iso_str):
     """Convert an ISO date/datetime string to Unix epoch seconds."""
     return int(datetime.fromisoformat(iso_str).timestamp())
