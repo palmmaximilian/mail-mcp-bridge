@@ -672,7 +672,7 @@ Search and filter emails by subject, sender, recipient, mailbox, date range, or 
 | `unread_only` | boolean | ❌ | Only return unread messages |
 | `flagged_only` | boolean | ❌ | Only return flagged messages |
 | `date_after` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages on or after this date |
-| `date_before` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages on or before this date |
+| `date_before` | string | ❌ | ISO date (`YYYY-MM-DD`) — only messages received strictly before this date (exclusive) |
 | `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
 | `offset` | integer | ❌ | Pagination offset (default: 0) |
 
@@ -689,7 +689,7 @@ Search and filter emails by subject, sender, recipient, mailbox, date range, or 
       "message_id": "<abc@example.com>",
       "subject": "Project Update",
       "from": "Alice <alice@example.com>",
-      "date": "Wed, 25 Dec 2024 10:30:00 +0800",
+      "date": "2024-12-25T10:30:00",
       "read": false,
       "flagged": false,
       "mailbox": "INBOX",
@@ -735,7 +735,7 @@ Same envelope as `search_emails`:
       "message_id": "<abc@example.com>",
       "subject": "Unread message",
       "from": "Bob <bob@example.com>",
-      "date": "Thu, 26 Dec 2024 08:00:00 +0800",
+      "date": "2024-12-26T08:00:00",
       "read": false,
       "flagged": false,
       "mailbox": "INBOX",
@@ -761,7 +761,7 @@ List recently received emails within a given number of days.
 |-----------|------|----------|-------------|
 | `account_uuid` | string | ❌ | Restrict to this account |
 | `mailbox_id` | integer | ❌ | Restrict to this mailbox |
-| `days` | integer | ❌ | How many days back to look (default: 7) |
+| `days` | integer | ❌ | How many days back to look; if omitted, no time limit is applied and all emails are returned |
 | `limit` | integer | ❌ | Max results (default: `MAIL_SEARCH_LIMIT` env var, 50) |
 | `offset` | integer | ❌ | Pagination offset (default: 0) |
 
@@ -780,7 +780,7 @@ Same envelope as `search_emails`:
       "message_id": "<abc@example.com>",
       "subject": "Weekly report",
       "from": "Charlie <charlie@example.com>",
-      "date": "Tue, 24 Dec 2024 14:00:00 +0800",
+      "date": "2024-12-24T14:00:00",
       "read": true,
       "flagged": false,
       "mailbox": "INBOX",
@@ -825,15 +825,7 @@ Get aggregate statistics for a single mailbox: counts, date range, and top sende
 }
 ```
 
-**Error**:
-
-```json
-{
-  "success": false,
-  "mailbox_id": 999,
-  "error": "Mailbox not found"
-}
-```
+**Unknown or empty mailbox**: An unknown or empty `mailbox_id` returns `success: true` with all counts set to 0, an empty `top_senders` list, and `oldest_date`/`newest_date` as `null`.
 
 ### Use Cases
 
