@@ -172,5 +172,19 @@ class GetMailboxSummaryTests(InboxToolTestBase):
         self.assertEqual(result["total"], 2)
 
 
+class ListFlaggedTests(InboxToolTestBase):
+    def test_list_flagged(self):
+        result = search_mod.list_flagged()
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total_match_count"], 1)
+        self.assertEqual(result["results"][0]["message_id"], "<m1@example.com>")
+        self.assertTrue(result["results"][0]["flagged"])
+
+    def test_list_flagged_scoped_to_account(self):
+        result = search_mod.list_flagged(account_uuid="ACCT-B")
+        self.assertTrue(result["success"])
+        self.assertEqual(result["total_match_count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

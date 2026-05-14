@@ -34,7 +34,7 @@ from extract_attachments import extract_attachments
 from cleanup_attachments import cleanup_attachments
 from list_accounts import list_accounts
 from list_mailboxes import list_mailboxes
-from search_emails import search_emails, list_unread, list_recent
+from search_emails import search_emails, list_unread, list_recent, list_flagged
 from get_mailbox_summary import get_mailbox_summary
 
 try:
@@ -256,6 +256,23 @@ async def list_tools() -> list[Tool]:
                     "account_uuid": {"type": "string", "description": "Optional account scope."},
                     "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
                     "days": {"type": "number", "description": "Only emails from the last N days."},
+                    "limit": {"type": "number", "description": "Max results (default 50)."},
+                    "offset": {"type": "number", "description": "Pagination offset (default 0)."},
+                    "include_deleted": {"type": "boolean", "description": "Include trashed mail (default false)."}
+                }
+            }
+        )
+        ,
+        Tool(
+            name="list_flagged",
+            description="List flagged emails, optionally scoped to an account "
+                       "or mailbox. Paginated, newest first. Shortcut for "
+                       "search_emails with flagged_only=true.",
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "account_uuid": {"type": "string", "description": "Optional account scope."},
+                    "mailbox_id": {"type": "number", "description": "Optional mailbox scope."},
                     "limit": {"type": "number", "description": "Max results (default 50)."},
                     "offset": {"type": "number", "description": "Pagination offset (default 0)."},
                     "include_deleted": {"type": "boolean", "description": "Include trashed mail (default false)."}
@@ -623,6 +640,19 @@ async def call_tool(name: str, arguments: dict) -> list[TextContent]:
             account_uuid=arguments.get("account_uuid"),
             mailbox_id=arguments.get("mailbox_id"),
             days=arguments.get("days"),
+            include_deleted=arguments.get("include_deleted", False),
+            limit=arguments.get("limit"),
+            offset=arguments.get("offset", 0),
+        )
+        return [TextContent(
+            type="text",
+            text=json.dumps(result, ensure_ascii=False, indent=2)
+        )]
+
+    elif name == "list_flagged":
+        result = list_flagged(
+            account_uuid=arguments.get("account_uuid"),
+            mailbox_id=arguments.get("mailbox_id"),
             include_deleted=arguments.get("include_deleted", False),
             limit=arguments.get("limit"),
             offset=arguments.get("offset", 0),

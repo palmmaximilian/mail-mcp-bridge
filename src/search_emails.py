@@ -62,3 +62,11 @@ def list_recent(account_uuid=None, mailbox_id=None, days=None,
     return search_emails(account_uuid=account_uuid, mailbox_id=mailbox_id,
                          days=days, include_deleted=include_deleted,
                          limit=limit, offset=offset)
+
+
+def list_flagged(account_uuid=None, mailbox_id=None, include_deleted=False,
+                 limit=None, offset=0):
+    """Convenience wrapper: flagged emails, optionally scoped."""
+    return search_emails(account_uuid=account_uuid, mailbox_id=mailbox_id,
+                         flagged_only=True, include_deleted=include_deleted,
+                         limit=limit, offset=offset)
